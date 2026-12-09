@@ -32,9 +32,14 @@ button:disabled{opacity:.6;cursor:default}
       var key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes(SALT),iterations:ITER,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
       var buf=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(IV)},key,bytes(document.getElementById('data').textContent));
       var html=new TextDecoder().decode(buf);
+      // 방문 집계: 비밀번호가 풀린 순간을 사건 'unlock' 으로 보낸다(집계 스크립트가 막혀 없어도 열람은 그대로 진행)
+      try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'unlock',title:'비밀번호 풀림',event:true})}catch(_){}
       // 풀린 원래 페이지로 문서 전체를 바꾼다
       document.open();document.write(html);document.close();
     }catch(err){msg.textContent='비밀번호가 맞지 않습니다.';go.disabled=false;go.textContent='열기'}
   });
 })();
-</script></body></html>
+</script>
+<!-- 방문 집계(GoatCounter): 쿠키 없음, 접속 수와 비밀번호 풀림 수만 센다 -->
+<script data-goatcounter="https://wonsubshin.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>
